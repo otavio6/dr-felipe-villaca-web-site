@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
+  <script src="/assets/js/utm-capture.js" defer></script>
   <script src="/assets/js/lead-tracking.js" defer></script>
 
 <!-- Consentimento ANTES de qualquer tag. O GTM e o GA4 leem o mesmo dataLayer,
@@ -378,6 +379,11 @@ p{text-wrap:pretty}
   .burger{display:block}
 }
 @media(max-width:720px){
+  .btn{white-space:normal;text-align:center;line-height:1.4}
+  .proc-ctas .btn{width:100%}
+  .diff-grid{grid-template-columns:minmax(0,1fr)}
+  .diff{padding:1.8rem 1.5rem}
+  .about-photo::after{inset:10px -10px -10px 10px}
   .hero-grid{grid-template-columns:1fr;padding-top:2.4rem}
   .hero-photo{max-width:420px;margin:0 auto}
   .stats-grid{grid-template-columns:repeat(2,1fr);gap:2rem 0;padding:2.2rem 0}
@@ -936,16 +942,39 @@ p{text-wrap:pretty}
       <p>Entenda cada procedimento, tire suas dúvidas e tome a melhor decisão para o seu corpo.</p>
     </div>
     <!-- BLOG:CARDS:INICIO -->
-    <!-- Preenchido pelo tools/build-blog.mjs a cada deploy, com os 3 artigos mais
-         recentes. O que estiver escrito aqui dentro é descartado, então editar à
-         mão não adianta: publique pelo painel em /admin. O trecho abaixo é só o
-         que aparece se o gerador não rodar. -->
-    <div class="blog-grid">
-      <article class="blog-card reveal">
-        <span class="tag">Blog</span>
-        <h3>Artigos do Dr. Felipe Villaça</h3>
-        <p>Informação sobre cada procedimento, escrita pela equipe do consultório.</p>
-        <div class="meta"><span>Ver artigos</span></div>
+    <div class="media-grid">
+      <article class="media-card reveal">
+        <a href="/blog/flacidez-por-canetas-emagrecedoras-dr-felipe-villaca/">
+          <div class="thumb"><img src="/assets/blog/flacidez-por-canetas-emagrecedoras-dr-felipe-villaca-mv8fdga8.png" alt="Flacidez por Canetas Emagrecedoras | Dr. Felipe Villaça" loading="lazy"></div>
+          <div class="body">
+            <small>30 de outubro de 2026</small>
+            <h3>Flacidez por Canetas Emagrecedoras | Dr. Felipe Villaça</h3>
+            <p>Entenda como a perda rápida de peso pelas canetas emagrecedoras afeta a firmeza da pele e saiba como a cirurgia plástica restaura seus contornos.</p>
+            <span class="link">Ler artigo →</span>
+          </div>
+        </a>
+      </article>
+      <article class="media-card reveal">
+        <a href="/blog/lift-gluteo-para-flacidez-e-queda-dr-felipe-villaca/">
+          <div class="thumb"><img src="/assets/blog/lift-gluteo-para-flacidez-e-queda-dr-felipe-villaca-mv8en5ts.png" alt="Lift Glúteo para Flacidez e Queda | Dr. Felipe Villaça" loading="lazy"></div>
+          <div class="body">
+            <small>28 de outubro de 2026</small>
+            <h3>Lift Glúteo para Flacidez e Queda | Dr. Felipe Villaça</h3>
+            <p>Saiba como o lift glúteo remove a pele caída do bumbum, eleva a dobra infra-glútea e reestrutura o contorno das nádegas com firmeza.</p>
+            <span class="link">Ler artigo →</span>
+          </div>
+        </a>
+      </article>
+      <article class="media-card reveal">
+        <a href="/blog/remodelamento-costal-e-cintura-fina-dr-felipe-villaca/">
+          <div class="thumb"><img src="/assets/blog/remodelamento-costal-e-cintura-fina-dr-felipe-villaca-mv8d7zib.png" alt="Remodelamento Costal e Cintura Fina | Dr. Felipe Villaça" loading="lazy"></div>
+          <div class="body">
+            <small>23 de outubro de 2026</small>
+            <h3>Remodelamento Costal e Cintura Fina | Dr. Felipe Villaça</h3>
+            <p>Descubra como o remodelamento costal ultrassônico permite afinar a cintura de forma definitiva, segura e sem a remoção de ossos.</p>
+            <span class="link">Ler artigo →</span>
+          </div>
+        </a>
       </article>
     </div>
     <!-- BLOG:CARDS:FIM -->
@@ -1226,6 +1255,8 @@ document.getElementById('leadForm').addEventListener('submit',async e=>{
   try{
     const dados=Object.fromEntries(new FormData(form).entries());
     dados.pagina=location.pathname;
+    dados.atribuicao=window.FVGAtribuicao?window.FVGAtribuicao.get():{};
+    dados.primeiroToque=window.FVGAtribuicao?window.FVGAtribuicao.primeiro():{};
     const resposta=await fetch('/api/leads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(dados)});
     if(!resposta.ok || (await resposta.json()).recebido !== true)throw new Error('Falha ao enviar o formulário');
     if (window.FVGLeadTracking) window.FVGLeadTracking.confirmed('home');

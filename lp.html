@@ -3,6 +3,7 @@
 
 <head>
   <meta charset="UTF-8">
+  <script src="/assets/js/utm-capture.js" defer></script>
   <script src="/assets/js/lead-tracking.js" defer></script>
 
   <!-- Consentimento ANTES de qualquer tag. O GTM e o GA4 leem o mesmo dataLayer,
@@ -1357,6 +1358,26 @@
     }
 
     @media(max-width:720px) {
+      .btn {
+        white-space: normal;
+        text-align: center;
+        line-height: 1.4
+      }
+
+      .result-card .meta {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: .35rem
+      }
+
+      .result-card .meta span {
+        white-space: normal
+      }
+
+      .split-photo::after {
+        inset: 10px -10px -10px 10px
+      }
+
       .hero-grid {
         grid-template-columns: 1fr;
         padding-top: 2.2rem
@@ -1379,7 +1400,7 @@
 
       .split,
       .form-grid {
-        grid-template-columns: 1fr
+        grid-template-columns: minmax(0, 1fr)
       }
 
       .split-photo {
@@ -1909,6 +1930,8 @@
       try {
         const dados = Object.fromEntries(new FormData(form).entries());
         dados.pagina = location.pathname;
+        dados.atribuicao = window.FVGAtribuicao ? window.FVGAtribuicao.get() : {};
+        dados.primeiroToque = window.FVGAtribuicao ? window.FVGAtribuicao.primeiro() : {};
         const resposta = await fetch('/api/leads', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dados) });
         if (!resposta.ok || (await resposta.json()).recebido !== true) throw new Error('Falha ao enviar o formulário');
         if (window.FVGLeadTracking) window.FVGLeadTracking.confirmed('lp');

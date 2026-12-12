@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
+  <script src="/assets/js/utm-capture.js" defer></script>
   <script src="/assets/js/lead-tracking.js" defer></script>
   <script>
     window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments) }
@@ -743,11 +744,17 @@
         formStatus.textContent = 'Informe o WhatsApp com código dos EUA (+1) e código de área.';
         return;
       }
-      var parametros = new URLSearchParams(location.search);
       var atribuicao = {};
-      ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid', 'fbclid', 'wbraid', 'gbraid', 'msclkid', 'ttclid', 'oppref'].forEach(function (chave) {
-        if (parametros.has(chave)) atribuicao[chave] = parametros.get(chave);
-      });
+      var primeiroToque = {};
+      if (window.FVGAtribuicao) {
+        atribuicao = window.FVGAtribuicao.get();
+        primeiroToque = window.FVGAtribuicao.primeiro();
+      } else {
+        var parametros = new URLSearchParams(location.search);
+        ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid', 'fbclid', 'wbraid', 'gbraid', 'msclkid', 'ttclid', 'oppref'].forEach(function (chave) {
+          if (parametros.has(chave)) atribuicao[chave] = parametros.get(chave);
+        });
+      }
       var payload = {
         campanha: 'consulta-eua',
         nome: String(dados.get('nome') || '').trim(),
@@ -757,7 +764,8 @@
         investimentoEua: String(dados.get('investimentoEua') || ''),
         disposicaoConsulta: String(dados.get('disposicaoConsulta') || ''),
         pagina: location.href,
-        atribuicao: atribuicao
+        atribuicao: atribuicao,
+        primeiroToque: primeiroToque
       };
       var submitButton = leadForm.querySelector('button[type="submit"]');
       var buttonMarkup = submitButton.innerHTML;

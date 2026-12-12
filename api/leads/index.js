@@ -6,6 +6,7 @@ const { validarLead } = require('../shared/lead-validation');
 
 const CAMPOS = ['nome', 'zap'];
 const FAIXAS = [
+  'Ainda estou pesquisando',
   'Menos de R$ 20 mil',
   'De R$ 20 mil a menos de R$ 40 mil',
   'De R$ 40 mil a menos de R$ 60 mil',
@@ -39,6 +40,17 @@ const ROTULOS_INVESTIMENTO_EUA = {
 };
 const PRAZOS_CAMPANHA = ['Imediatamente', '2 a 4 semanas', '4 a 10 semanas', 'Acima de 10 semanas'];
 const ATRIBUTOS_CAMPANHA = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid', 'fbclid', 'wbraid', 'gbraid', 'msclkid', 'ttclid', 'oppref'];
+const UTMS = ATRIBUTOS_CAMPANHA.slice(0, 5);
+const ATRIBUTOS_EXTRAS = ['landing_page', 'capturado_em'];
+
+/* Aceita só as chaves conhecidas, só strings, cortadas em 256 caracteres. */
+function limparAtribuicao(recebida) {
+  if (!recebida || typeof recebida !== 'object' || Array.isArray(recebida)) return {};
+  return Object.fromEntries(ATRIBUTOS_CAMPANHA.concat(ATRIBUTOS_EXTRAS).flatMap((chave) => {
+    const valor = recebida[chave];
+    return typeof valor === 'string' && valor.trim() ? [[chave, valor.trim().slice(0, 256)]] : [];
+  }));
+}
 
 module.exports = async function (context, req) {
   const responder = (status, corpo) => {
@@ -92,13 +104,12 @@ module.exports = async function (context, req) {
     disposicaoValorConsulta: dados.disposicaoConsulta,
     prazoConsulta: dados.prazoConsulta
   } : undefined;
-  const atribuicaoRecebida = (campanhaPosEmagrecimento || campanhaEua) && dados.atribuicao && typeof dados.atribuicao === 'object' && !Array.isArray(dados.atribuicao) ? dados.atribuicao : {};
-  const atribuicao = Object.fromEntries(ATRIBUTOS_CAMPANHA.flatMap((chave) => {
-    const valor = atribuicaoRecebida[chave];
-    return typeof valor === 'string' && valor.trim() ? [[chave, valor.trim().slice(0, 256)]] : [];
-  }));
+  const atribuicao = limparAtribuicao(dados.atribuicao);
+  const primeiroToque = limparAtribuicao(dados.primeiroToque);
+  const utms = Object.fromEntries(UTMS.map((chave) => [chave, atribuicao[chave] || '']));
   const origem = campanhaEua ? 'campanha-consulta-eua-fvg' : campanhaPosEmagrecimento ? 'campanha-pos-emagrecimento-fvg' : 'site-felipe-villaca';
   const lead = {
+    ...utms,
     dadosLead: {
       leadName: nome,
       leadPhone: campanhaEua ? telefone : telefone.length === 10 || telefone.length === 11 ? '55' + telefone : telefone,
@@ -118,9 +129,11 @@ module.exports = async function (context, req) {
         campanhaPosEmagrecimento && `Modalidade da consulta: ${dados.modalidade}`,
         campanhaPosEmagrecimento && `Disposta a pagar R$950,00 pela consulta: ${dados.disposicaoConsulta}`,
         campanhaPosEmagrecimento && `Quando pretende fazer a consulta: ${dados.prazoConsulta}`,
-        (campanhaPosEmagrecimento || campanhaEua) && atribuicao.utm_source && `UTM source: ${atribuicao.utm_source}`,
-        (campanhaPosEmagrecimento || campanhaEua) && atribuicao.utm_medium && `UTM medium: ${atribuicao.utm_medium}`,
-        (campanhaPosEmagrecimento || campanhaEua) && atribuicao.utm_campaign && `UTM campaign: ${atribuicao.utm_campaign}`
+        atribuicao.utm_source && `UTM source: ${atribuicao.utm_source}`,
+        atribuicao.utm_medium && `UTM medium: ${atribuicao.utm_medium}`,
+        atribuicao.utm_campaign && `UTM campaign: ${atribuicao.utm_campaign}`,
+        atribuicao.utm_content && `UTM content: ${atribuicao.utm_content}`,
+        atribuicao.utm_term && `UTM term: ${atribuicao.utm_term}`
       ].filter(Boolean).join(' | ')
     },
     dadosEmpresaLead: { nomeEmpresa: 'FVG Cirurgia Plástica' },
@@ -130,7 +143,8 @@ module.exports = async function (context, req) {
       recebidoEm: new Date().toISOString(),
       ...(respostasCampanha ? { respostasCampanha } : {}),
       ...(respostasEua ? { respostasEua } : {}),
-      ...(Object.keys(atribuicao).length ? { atribuicao } : {})
+      ...(Object.keys(atribuicao).length ? { atribuicao } : {}),
+      ...(Object.keys(primeiroToque).length ? { primeiroToque } : {})
     }
   };
 

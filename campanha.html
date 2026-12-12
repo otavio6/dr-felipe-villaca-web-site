@@ -3,6 +3,7 @@
 
 <head>
   <meta charset="UTF-8">
+  <script src="/assets/js/utm-capture.js" defer></script>
   <script src="/assets/js/lead-tracking.js" defer></script>
   <script>
     window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments) }
@@ -1145,12 +1146,17 @@
         dados.cidade = campaignLocation ? campaignLocation.serializeLegacy() : String(dados.cidade || '').trim() + ' - ' + document.getElementById('campaign-estado').value;
         dados.campanha = 'pos-emagrecimento';
         dados.pagina = location.href;
-        const parametros = new URLSearchParams(location.search);
-        dados.atribuicao = {};
-        ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid', 'fbclid', 'wbraid', 'gbraid', 'msclkid', 'ttclid', 'oppref'].forEach((chave) => {
-          const valor = parametros.get(chave);
-          if (valor) dados.atribuicao[chave] = valor;
-        });
+        if (window.FVGAtribuicao) {
+          dados.atribuicao = window.FVGAtribuicao.get();
+          dados.primeiroToque = window.FVGAtribuicao.primeiro();
+        } else {
+          const parametros = new URLSearchParams(location.search);
+          dados.atribuicao = {};
+          ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid', 'fbclid', 'wbraid', 'gbraid', 'msclkid', 'ttclid', 'oppref'].forEach((chave) => {
+            const valor = parametros.get(chave);
+            if (valor) dados.atribuicao[chave] = valor;
+          });
+        }
         submitButton.disabled = true;
         formStatus.textContent = '';
         try {

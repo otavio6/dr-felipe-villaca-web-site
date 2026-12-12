@@ -105,6 +105,7 @@ ${og}
 ${FONTES}
 <style>${CSS}</style>
 ${jsonld ? `<script type="application/ld+json">\n${JSON.stringify(jsonld, null, 2)}\n</script>` : ''}
+<script src="/assets/js/utm-capture.js" defer></script>
 <script src="/assets/js/analytics.js" charset="utf-8" defer></script>
 </head>
 <body>
